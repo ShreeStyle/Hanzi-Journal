@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journaling</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: #f5f5f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: #fff;
+            border: 2px solid #000;
+            max-width: 800px;
+            width: 100%;
+            padding: 30px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #000;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: normal;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #textArea {
+            width: 100%;
+            min-height: 300px;
+            padding: 10px;
+            font-size: 14px;
+            font-family: 'Courier New', Courier, monospace;
+            border: 1px solid #000;
+            background: #fff;
+            resize: vertical;
+            outline: none;
+            line-height: 1.5;
+        }
+
+        .button-container {
+            margin-top: 15px;
+        }
+
+        #decodeBtn {
+            background: #fff;
+            color: #000;
+            border: 2px solid #000;
+            padding: 10px 20px;
+            font-size: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        #decodeBtn:hover {
+            background: #000;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>丮口凵尺几丹乚工几厶</h1>
+        
+        <textarea id="textArea" placeholder="START TYPING..."></textarea>
+        
+        <div class="button-container">
+            <button id="decodeBtn">[ DECODE: CONVERT BACK TO ORIGINAL ENGLISH ]</button>
+        </div>
+    </div>
+
+    <script>
+        // Fixed character mapping: English -> CJK-like characters
+        const encodeMap = {
+            // Lowercase letters
+            'a': '丹', 'b': '乃', 'c': '匚', 'd': '刀', 'e': '巨',
+            'f': '下', 'g': '厶', 'h': '卄', 'i': '工', 'j': '丿',
+            'k': '片', 'l': '乚', 'm': '从', 'n': '几', 'o': '口',
+            'p': '尸', 'q': '㔿', 'r': '尺', 's': '丂', 't': '十',
+            'u': '凵', 'v': '乂', 'w': '山', 'x': '乄', 'y': '丫',
+            'z': '乙',
+            
+            // Uppercase letters - using different CJK characters for distinction
+            'A': '丸', 'B': '乊', 'C': '匸', 'D': '刁', 'E': '彐',
+            'F': '干', 'G': '厽', 'H': '卅', 'I': '丄', 'J': '丮',
+            'K': '牌', 'L': '乛', 'M': '爪', 'N': '冂', 'O': '囗',
+            'P': '户', 'Q': '㔾', 'R': '尻', 'S': '丄', 'T': '丅',
+            'U': '冖', 'V': '乆', 'W': '彡', 'X': '㐅', 'Y': '丷',
+            'Z': '之',
+            
+            // Numbers
+            '0': '〇', '1': '一', '2': '二', '3': '三', '4': '四',
+            '5': '五', '6': '六', '7': '七', '8': '八', '9': '九',
+            
+            // Common punctuation and symbols
+            '.': '。', ',': '、', '!': '！', '?': '？', ';': '；',
+            ':': '：', '\'': '\'', '"': '"', '(': '（', ')': '）',
+            '-': '一', '_': '＿', '/': '／', '\\': '＼', '@': '＠',
+            '#': '＃', '$': '＄', '%': '％', '&': '＆', '*': '＊',
+            '+': '＋', '=': '＝', '[': '「', ']': '」', '{': '『',
+            '}': '』', '<': '＜', '>': '＞', '|': '｜', '~': '～',
+            '`': '·', '^': '︿'
+        };
+
+        // Create reverse mapping for decoding
+        const decodeMap = {};
+        for (const [key, value] of Object.entries(encodeMap)) {
+            decodeMap[value] = key;
+        }
+
+        const textArea = document.getElementById('textArea');
+        const decodeBtn = document.getElementById('decodeBtn');
+        
+        let isEncoded = false;
+        let cursorPosition = 0;
+
+        // Real-time encoding as user types
+        textArea.addEventListener('input', function(e) {
+            if (isEncoded) return; // Don't encode if already in decoded state
+            
+            // Save cursor position
+            cursorPosition = this.selectionStart;
+            
+            const originalText = this.value;
+            let encodedText = '';
+            
+            // Encode character by character
+            for (let i = 0; i < originalText.length; i++) {
+                const char = originalText[i];
+                // If character is in our encode map, replace it; otherwise keep it (for spaces, newlines, etc.)
+                encodedText += encodeMap[char] || char;
+            }
+            
+            // Only update if text actually changed
+            if (encodedText !== originalText) {
+                this.value = encodedText;
+                // Restore cursor position
+                this.setSelectionRange(cursorPosition, cursorPosition);
+            }
+        });
+
+        // Decode button functionality
+        decodeBtn.addEventListener('click', function() {
+            const currentText = textArea.value;
+            let convertedText = '';
+            
+            if (isEncoded) {
+                // Currently showing decoded text, encode it back
+                for (let i = 0; i < currentText.length; i++) {
+                    const char = currentText[i];
+                    convertedText += encodeMap[char] || char;
+                }
+                decodeBtn.textContent = '[ DECODE: CONVERT BACK TO ORIGINAL ENGLISH ]';
+                isEncoded = false;
+            } else {
+                // Currently showing encoded text, decode it
+                for (let i = 0; i < currentText.length; i++) {
+                    const char = currentText[i];
+                    convertedText += decodeMap[char] || char;
+                }
+                decodeBtn.textContent = '[ ENCODE: CONVERT BACK TO CHINESE-LOOKING TEXT ]';
+                isEncoded = true;
+            }
+            
+            textArea.value = convertedText;
+        });
+    </script>
+</body>
+</html>
